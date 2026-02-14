@@ -1,0 +1,37 @@
+{
+  "name": "xai-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server for xAI Grok API with web_search and web_fetch capabilities",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "xai-mcp-server": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js"
+  },
+  "keywords": [
+    "mcp",
+    "xai",
+    "grok",
+    "web-search",
+    "web-fetch"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@ai-sdk/xai": "^3.0.57",
+    "@modelcontextprotocol/sdk": "^1.26.0",
+    "ai": "^6.0.86",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

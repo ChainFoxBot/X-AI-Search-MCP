@@ -8,7 +8,7 @@
 
 ```bash
 # 确保在项目目录
-cd /Users/teemola3a/Projects/nekoland/temp/xai-mcp-server
+cd /path/to/xai-mcp-server
 
 # 确认构建产物存在
 ls dist/index.js
@@ -18,7 +18,7 @@ ls dist/index.js
 ### 2. 添加 MCP 服务器
 
 ```bash
-claude-code add-mcp xai node /Users/teemola3a/Projects/nekoland/temp/xai-mcp-server/dist/index.js
+claude-code add-mcp xai node /path/to/xai-mcp-server/dist/index.js
 ```
 
 或者使用相对路径（如果当前在项目目录）：
@@ -34,7 +34,7 @@ claude-code add-mcp xai node $(pwd)/dist/index.js
 claude-code list-mcp
 
 # 应该看到：
-# xai - node /Users/teemola3a/Projects/nekoland/temp/xai-mcp-server/dist/index.js
+# xai - node /path/to/xai-mcp-server/dist/index.js
 ```
 
 ### 4. 测试使用
@@ -95,7 +95,7 @@ XAI_API_KEY=xai-xxxxx...
   "mcpServers": {
     "xai": {
       "command": "node",
-      "args": ["/Users/teemola3a/Projects/nekoland/temp/xai-mcp-server/dist/index.js"],
+      "args": ["/path/to/xai-mcp-server/dist/index.js"],
       "env": {
         "XAI_API_KEY": "xai-your-api-key-here"
       }
@@ -225,7 +225,7 @@ XAI_API_KEY=xai-xxxxx...
 #!/bin/bash
 # start-xai-mcp.sh
 
-cd /Users/teemola3a/Projects/nekoland/temp/xai-mcp-server
+cd /path/to/xai-mcp-server
 export $(cat .env | grep -v '^#' | xargs)
 node dist/index.js
 ```

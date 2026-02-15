@@ -43,7 +43,7 @@ XAI_MODEL=grok-4-1-fast-reasoning
   "mcpServers": {
     "xai": {
       "command": "node",
-      "args": ["/Users/teemola3a/Projects/nekoland/temp/xai-mcp-server/dist/index.js"],
+      "args": ["/path/to/xai-mcp-server/dist/index.js"],
       "env": {
         "XAI_API_KEY": "your-xai-api-key"
       }

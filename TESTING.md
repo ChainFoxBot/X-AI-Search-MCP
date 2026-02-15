@@ -53,7 +53,7 @@ npm run build
 ### 方法 1: 使用 claude-code CLI
 
 ```bash
-claude-code add-mcp xai node /Users/teemola3a/Projects/nekoland/temp/xai-mcp-server/dist/index.js
+claude-code add-mcp xai node /path/to/xai-mcp-server/dist/index.js
 ```
 
 ### 方法 2: 手动配置
@@ -70,7 +70,7 @@ claude-code add-mcp xai node /Users/teemola3a/Projects/nekoland/temp/xai-mcp-ser
   "mcpServers": {
     "xai": {
       "command": "node",
-      "args": ["/Users/teemola3a/Projects/nekoland/temp/xai-mcp-server/dist/index.js"],
+      "args": ["/path/to/xai-mcp-server/dist/index.js"],
       "env": {
         "XAI_API_KEY": "your-actual-api-key"
       }

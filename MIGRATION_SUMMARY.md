@@ -2,10 +2,7 @@
 
 ## ✅ 迁移状态
 
-项目已成功从旧位置迁移到新位置：
-
-**旧位置**：`/Users/teemola3a/Projects/nekoland/temp/xai-mcp-server`
-**新位置**：`/Users/teemola3a/forAi/mcp-service`
+项目已成功从旧位置迁移到新位置。
 
 ## 📋 已完成的操作
 
@@ -27,7 +24,7 @@
 ### Claude Code 集成
 
 ```bash
-claude-code add-mcp xai node /Users/teemola3a/forAi/mcp-service/dist/index.js
+claude-code add-mcp xai node /path/to/xai-mcp-server/dist/index.js
 ```
 
 ### Claude Desktop 集成
@@ -43,7 +40,7 @@ claude-code add-mcp xai node /Users/teemola3a/forAi/mcp-service/dist/index.js
   "mcpServers": {
     "xai": {
       "command": "node",
-      "args": ["/Users/teemola3a/forAi/mcp-service/dist/index.js"],
+      "args": ["/path/to/xai-mcp-server/dist/index.js"],
       "env": {
         "XAI_API_KEY": "xai-your-api-key-here"
       }
@@ -67,7 +64,7 @@ claude-code add-mcp xai node /Users/teemola3a/forAi/mcp-service/dist/index.js
 1. **更新 Claude Code 配置**（如果已安装）：
    ```bash
    claude-code remove-mcp xai
-   claude-code add-mcp xai node /Users/teemola3a/forAi/mcp-service/dist/index.js
+   claude-code add-mcp xai node /path/to/xai-mcp-server/dist/index.js
    ```
 
 2. **更新 Claude Desktop 配置**：
@@ -75,7 +72,7 @@ claude-code add-mcp xai node /Users/teemola3a/forAi/mcp-service/dist/index.js
 
 3. **验证功能**：
    ```bash
-   cd /Users/teemola3a/forAi/mcp-service
+   cd /path/to/xai-mcp-server
    ./test-search-modes.sh
    ```
 
@@ -84,15 +81,6 @@ claude-code add-mcp xai node /Users/teemola3a/forAi/mcp-service/dist/index.js
 - 旧位置的项目仍然存在，可以选择删除或保留
 - 如果删除旧项目，确保先备份重要的自定义配置
 - 新位置的所有功能已完全测试通过
-
-## 📊 迁移对比
-
-| 项目 | 旧位置 | 新位置 |
-|------|--------|--------|
-| 路径 | /Users/teemola3a/Projects/nekoland/temp/xai-mcp-server | /Users/teemola3a/forAi/mcp-service |
-| 配置 | ✅ 已迁移 | ✅ 已更新 |
-| 测试 | ✅ 通过 | ✅ 通过 |
-| 状态 | 可选删除 | **当前使用** |
 
 ## ✨ 完成！
 

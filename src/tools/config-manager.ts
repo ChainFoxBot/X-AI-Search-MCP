@@ -6,7 +6,7 @@ import * as os from "os";
 
 const ConfigManagerInputSchema = z.object({
   action: z.enum(["status", "enable_xai", "disable_xai", "enable_builtin", "disable_builtin"]).describe(
-    "Action to perform: status (show current config), enable_xai (use xAI tools), disable_xai (remove xAI from allow list), enable_builtin (enable WebSearch), disable_builtin (disable WebSearch)"
+    "Action to perform: status (show current config), enable_xai (allow xAI tools), disable_xai (remove xAI from allow list), enable_builtin (enable WebSearch/WebFetch), disable_builtin (disable WebSearch/WebFetch)"
   ),
   scope: z.enum(["user", "project"]).optional().default("user").describe(
     "Config scope: user (~/.claude/settings.json) or project (.claude/settings.json)"
@@ -25,7 +25,7 @@ type ClaudeSettings = {
 };
 
 const XAI_TOOLS = ["mcp__xai__web_search", "mcp__xai__web_fetch"];
-const BUILTIN_SEARCH = "WebSearch";
+const BUILTIN_TOOLS = ["WebSearch", "WebFetch"];
 
 function getSettingsPath(scope: "user" | "project"): string {
   if (scope === "user") {
@@ -59,26 +59,27 @@ function getStatusText(settings: ClaudeSettings): string {
   const deny = settings.permissions?.deny || [];
 
   const xaiEnabled = XAI_TOOLS.some(tool => allow.includes(tool));
-  const builtinDisabled = deny.includes(BUILTIN_SEARCH);
-  const builtinAllowed = allow.includes(BUILTIN_SEARCH);
+  const builtinDisabled = BUILTIN_TOOLS.some(tool => deny.includes(tool));
+  const builtinAllDisabled = BUILTIN_TOOLS.every(tool => deny.includes(tool));
 
-  let status = "## Current Web Search Configuration\n\n";
+  let status = "## Current Web Search/Fetch Configuration\n\n";
 
   status += `| Feature | Status |\n`;
   status += `|---------|--------|\n`;
-  status += `| Built-in WebSearch | ${builtinDisabled ? "❌ Disabled" : builtinAllowed ? "✅ Enabled (explicitly allowed)" : "⚠️ Enabled (default)"} |\n`;
-  status += `| xAI Web Search (mcp__xai__web_search) | ${allow.includes(XAI_TOOLS[0]) ? "✅ Allowed" : "⚠️ Not in allow list"} |\n`;
-  status += `| xAI Web Fetch (mcp__xai__web_fetch) | ${allow.includes(XAI_TOOLS[1]) ? "✅ Allowed" : "⚠️ Not in allow list"} |\n`;
+  status += `| Built-in WebSearch | ${deny.includes("WebSearch") ? "❌ Disabled" : "⚠️ Enabled"} |\n`;
+  status += `| Built-in WebFetch | ${deny.includes("WebFetch") ? "❌ Disabled" : "⚠️ Enabled"} |\n`;
+  status += `| xAI Web Search | ${allow.includes(XAI_TOOLS[0]) ? "✅ Allowed" : "⚠️ Not in allow list"} |\n`;
+  status += `| xAI Web Fetch | ${allow.includes(XAI_TOOLS[1]) ? "✅ Allowed" : "⚠️ Not in allow list"} |\n`;
 
   status += "\n### Recommendation\n";
-  if (xaiEnabled && builtinDisabled) {
-    status += "✅ **Optimal**: xAI tools are enabled and built-in WebSearch is disabled.\n";
-  } else if (xaiEnabled && !builtinDisabled) {
-    status += "⚠️ Both xAI and built-in WebSearch are available. Consider disabling built-in WebSearch to avoid confusion.\n";
+  if (xaiEnabled && builtinAllDisabled) {
+    status += "✅ **Optimal**: xAI tools are enabled and built-in tools are disabled.\n";
+  } else if (xaiEnabled && !builtinAllDisabled) {
+    status += "⚠️ Both xAI and built-in tools are available. Consider disabling built-in tools to avoid confusion.\n";
   } else if (!xaiEnabled && builtinDisabled) {
-    status += "❌ Built-in WebSearch is disabled but xAI tools are not allowed. You may have no web search capability!\n";
+    status += "❌ Built-in tools are disabled but xAI tools are not allowed. You may have no web capability!\n";
   } else {
-    status += "ℹ️ Using default configuration. xAI tools may still be used, but built-in WebSearch takes precedence.\n";
+    status += "ℹ️ Using default configuration. xAI tools may still be used, but built-in tools take precedence.\n";
   }
 
   return status;
@@ -143,30 +144,37 @@ export function registerConfigManagerTool(server: McpServer) {
             break;
 
           case "enable_builtin":
-            // Remove WebSearch from deny list, add to allow list
-            settings.permissions.deny = settings.permissions.deny!.filter(
-              item => item !== BUILTIN_SEARCH
-            );
-            if (!settings.permissions.allow!.includes(BUILTIN_SEARCH)) {
-              settings.permissions.allow!.push(BUILTIN_SEARCH);
+            // Remove WebSearch and WebFetch from deny list, add to allow list
+            for (const tool of BUILTIN_TOOLS) {
+              settings.permissions.deny = settings.permissions.deny!.filter(
+                item => item !== tool
+              );
+              if (!settings.permissions.allow!.includes(tool)) {
+                settings.permissions.allow!.push(tool);
+              }
             }
             writeSettings(filePath, settings);
-            message = `✅ **Built-in WebSearch enabled** in \`${filePath}\`\n\n`;
+            message = `✅ **Built-in WebSearch and WebFetch enabled** in \`${filePath}\`\n\n`;
             message += getStatusText(settings);
             break;
 
           case "disable_builtin":
-            // Add WebSearch to deny list, remove from allow list
-            if (!settings.permissions.deny!.includes(BUILTIN_SEARCH)) {
-              settings.permissions.deny!.push(BUILTIN_SEARCH);
+            // Add WebSearch and WebFetch to deny list, remove from allow list
+            for (const tool of BUILTIN_TOOLS) {
+              if (!settings.permissions.deny!.includes(tool)) {
+                settings.permissions.deny!.push(tool);
+              }
+              settings.permissions.allow = settings.permissions.allow!.filter(
+                item => item !== tool
+              );
             }
-            settings.permissions.allow = settings.permissions.allow!.filter(
-              item => item !== BUILTIN_SEARCH
-            );
             writeSettings(filePath, settings);
-            message = `✅ **Built-in WebSearch disabled** in \`${filePath}\`\n\n`;
-            message += `WebSearch added to deny list.\n\n`;
-            message += getStatusText(settings);
+            message = `✅ **Built-in WebSearch and WebFetch disabled** in \`${filePath}\`\n\n`;
+            message += `Added to deny list:\n`;
+            for (const tool of BUILTIN_TOOLS) {
+              message += `- ${tool}\n`;
+            }
+            message += `\n${getStatusText(settings)}`;
             message += `\n\n**Note**: You may need to restart Claude Code for changes to take effect.`;
             break;
         }

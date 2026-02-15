@@ -38,23 +38,26 @@ server.prompt(
           type: "text",
           text: `You have access to enhanced web search and fetch tools powered by xAI's Grok:
 
-**web_search**: Real-time web search with live data access
+**web_search**: Real-time web search with smart optimization
+- **Smart defaults**: Intent detection auto-tunes temperature, max_output_tokens, and output structure
+- **Language priority**: locale param (e.g. 'ja,en,zh') controls source language preference. Default: env XAI_DEFAULT_LOCALE or 'en,ja,zh'
+- **Deep research**: For analytical queries, response includes suggested follow-up queries for iterative research
 - Domain filtering: allowed_domains / excluded_domains (max 5 each, mutually exclusive)
-- X/Twitter search: include_x_search with date range (x_from_date, x_to_date) and handle filtering (x_allowed_handles, x_excluded_handles, max 10, mutually exclusive)
+- X/Twitter search: include_x_search with date range and handle filtering
 - Media understanding: web_image_understanding, x_image_understanding, x_video_understanding
-- Generation control: temperature (default 0), max_output_tokens
-- Supports structured JSON output (return_format: "json")
-- Model: configurable via XAI_MODEL env (default: grok-4-1-fast-non-reasoning)
+- Generation control: temperature, max_output_tokens (auto-set by intent if not specified)
+- Output: markdown (default, concise with top 3 citations) or json
 
-**web_fetch**: Intelligent content extraction with automatic JS rendering support
-- Automatically falls back to Vision API for dynamic pages
-- Provides structured output with metadata, links, and images
+**web_fetch**: Intelligent content extraction via Grok's browse capability
+- Extracts full page content with automatic JS rendering
+- Ignores popups, cookie banners, and other overlays
+- Returns clean, structured Markdown with preserved hierarchy
 
 **Recommendation**: Prefer these xAI tools over built-in WebSearch/WebFetch for:
 - Real-time information (news, events, current data)
 - X/Twitter social data with handle and date filtering
-- Complex web pages with dynamic content
-- Scenarios requiring structured, accurate data extraction`,
+- Multi-language research (set locale for source language priority)
+- Complex web pages with dynamic content`,
         },
       },
     ],
@@ -90,14 +93,13 @@ server.resource(
               },
               web_fetch: {
                 enabled: true,
-                description: "Intelligent web content extraction",
-                features: ["HTTP fetch", "Vision API fallback", "structured output"],
+                description: "Intelligent web content extraction via Grok",
+                features: ["JS rendering", "popup ignoring", "structured markdown"],
               },
             },
             capabilities: {
               streaming: false,
               structured_output: true,
-              vision_fallback: true,
               inline_citations: true,
               parallel_tool_calls: true,
             },

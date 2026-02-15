@@ -18,6 +18,9 @@ export const WebSearchInputSchema = z.object({
   x_allowed_handles: z.array(z.string()).optional().describe("Only search posts from these X handles (max 10)"),
   x_excluded_handles: z.array(z.string()).optional().describe("Exclude posts from these X handles (max 10)"),
 
+  // Language priority
+  locale: z.string().optional().describe("Language priority for sources, comma-separated. E.g. 'ja,en,zh' prioritizes Japanese first. Default: env XAI_DEFAULT_LOCALE or 'en,ja,zh'. Supported: en, ja, zh"),
+
   // Media understanding
   web_image_understanding: z.boolean().optional().default(false).describe("Enable image analysis during web search"),
   x_image_understanding: z.boolean().optional().default(false).describe("Enable image analysis in X posts"),
@@ -26,11 +29,7 @@ export const WebSearchInputSchema = z.object({
 
 // Web Fetch Schemas
 export const WebFetchInputSchema = z.object({
-  url: z.string().url().describe("URL to fetch"),
-  format: z.enum(["markdown", "json", "text"]).optional().default("markdown").describe("Output format"),
-  structured: z.boolean().optional().default(true).describe("Use structured JSON output"),
-  force_vision: z.boolean().optional().default(false).describe("Force use Vision API instead of HTTP fetch"),
-  timeout: z.number().min(5000).max(60000).optional().default(30000).describe("Request timeout in milliseconds"),
+  url: z.string().url().describe("URL to fetch content from"),
 });
 
 export type WebSearchInput = z.infer<typeof WebSearchInputSchema>;

@@ -2,6 +2,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { XAIClient } from "../utils/xai-client.js";
 import { WebSearchInputSchema } from "../schemas/index.js";
 import type { WebSearchInput } from "../schemas/index.js";
+import { optimizeParams } from "../utils/query-optimizer.js";
+
+const MAX_DISPLAY_CITATIONS = 3;
 
 export function registerWebSearchTool(server: McpServer, client: XAIClient) {
   server.tool(
@@ -31,14 +34,61 @@ export function registerWebSearchTool(server: McpServer, client: XAIClient) {
           throw new Error("Cannot use x_allowed_handles and x_excluded_handles together");
         }
 
-        // Call xAI API
+        // Optimize query parameters
+        const optimized = optimizeParams(params.query, {
+          locale: params.locale,
+          temperature: params.temperature,
+          max_output_tokens: params.max_output_tokens,
+          allowed_domains: params.allowed_domains,
+        });
+
+        // Merge excluded domains: optimizer + user (respect 5 limit)
+        const finalExcludedDomains =
+          params.allowed_domains
+            ? undefined
+            : optimized.excludedDomains.length > 0
+              ? optimized.excludedDomains
+              : params.excluded_domains;
+
+        // Debug logging (when XAI_DEBUG=true)
+        const isDebug = !!process.env.XAI_DEBUG && process.env.XAI_DEBUG !== "false" && process.env.XAI_DEBUG !== "0";
+        if (isDebug) {
+          const debugInfo = {
+            query: params.query,
+            optimized: {
+              systemPrompt: optimized.systemPrompt,
+              temperature: optimized.temperature,
+              maxOutputTokens: optimized.maxOutputTokens,
+              excludedDomains: optimized.excludedDomains,
+              suggestSubQueries: optimized.suggestSubQueries,
+            },
+            final: {
+              systemPrompt: optimized.systemPrompt.substring(0, 100) + "...",
+              temperature: params.temperature ?? optimized.temperature,
+              maxOutputTokens: params.max_output_tokens ?? optimized.maxOutputTokens,
+              allowedDomains: params.allowed_domains,
+              excludedDomains: finalExcludedDomains,
+              includeXSearch: params.include_x_search,
+            },
+            userParams: {
+              locale: params.locale,
+              temperature: params.temperature,
+              max_output_tokens: params.max_output_tokens,
+            },
+          };
+          console.error("[DEBUG web_search]", JSON.stringify(debugInfo, null, 2));
+        }
+
+        // Call xAI API with optimized params
+        // User-provided params take precedence over optimizer
         const result = await client.webSearch({
           query: params.query,
+          systemPrompt: optimized.systemPrompt,
           allowedDomains: params.allowed_domains,
-          excludedDomains: params.excluded_domains,
+          excludedDomains: finalExcludedDomains,
           includeXSearch: params.include_x_search,
-          temperature: params.temperature,
-          maxOutputTokens: params.max_output_tokens,
+          temperature: params.temperature ?? optimized.temperature,
+          maxOutputTokens: params.max_output_tokens ?? optimized.maxOutputTokens,
           xFromDate: params.x_from_date,
           xToDate: params.x_to_date,
           xAllowedHandles: params.x_allowed_handles,
@@ -54,32 +104,22 @@ export function registerWebSearchTool(server: McpServer, client: XAIClient) {
             content: [
               {
                 type: "text" as const,
-                text: JSON.stringify(result, null, 2),
+                text: JSON.stringify(result),
               },
             ],
           };
         }
 
-        // Markdown format (default)
-        let markdown = `# Search Results for "${params.query}"\n\n`;
-        if (result.model) markdown += `**Model**: ${result.model}`;
-        markdown += `\n`;
-        markdown += `**Search Calls**: ${result.search_calls}`;
-        if (result.usage) markdown += ` | **Tokens**: ${result.usage.total_tokens}`;
-        markdown += `\n\n`;
-        markdown += "---\n\n";
+        // Markdown format (default) - streamlined
+        let markdown = result.text + "\n\n";
 
-        // Main content from Grok
-        markdown += result.text + "\n\n";
-
-        // Citations section
+        // Top citations only
         if (result.citations.length > 0) {
-          markdown += "---\n\n## Sources\n\n";
-          for (let i = 0; i < result.citations.length; i++) {
-            const cite = result.citations[i];
-            const title = cite.title || `Source ${i + 1}`;
-            markdown += `${i + 1}. [${title}](${cite.url})\n`;
-          }
+          const topCites = result.citations.slice(0, MAX_DISPLAY_CITATIONS);
+          const citeLinks = topCites.map(
+            (cite, i) => `[${cite.title || `Source ${i + 1}`}](${cite.url})`
+          );
+          markdown += "---\n**Sources**: " + citeLinks.join(" | ") + "\n";
         }
 
         return {

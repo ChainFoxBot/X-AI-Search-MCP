@@ -38,6 +38,7 @@ export class XAIClient {
     includeXSearch?: boolean;
     temperature?: number;
     maxOutputTokens?: number;
+    toolChoice?: 'auto' | 'required';
     xFromDate?: string;
     xToDate?: string;
     xAllowedHandles?: string[];
@@ -75,6 +76,7 @@ export class XAIClient {
       ...(params.systemPrompt && { system: params.systemPrompt }),
       prompt: params.query,
       tools,
+      toolChoice: params.toolChoice ?? 'auto',
       temperature: params.temperature ?? this.defaultTemperature,
       ...(maxTokens !== undefined && { maxOutputTokens: maxTokens }),
     });

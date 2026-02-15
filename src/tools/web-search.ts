@@ -89,6 +89,7 @@ export function registerWebSearchTool(server: McpServer, client: XAIClient) {
           includeXSearch: params.include_x_search,
           temperature: params.temperature ?? optimized.temperature,
           maxOutputTokens: params.max_output_tokens ?? optimized.maxOutputTokens,
+          toolChoice: optimized.toolChoice,
           xFromDate: params.x_from_date,
           xToDate: params.x_to_date,
           xAllowedHandles: params.x_allowed_handles,

@@ -25,6 +25,7 @@ export interface OptimizedParams {
   maxOutputTokens: number;
   excludedDomains: string[];
   suggestSubQueries: boolean;
+  toolChoice: 'auto' | 'required';
 }
 
 /**
@@ -72,10 +73,25 @@ function getSmartMaxTokens(intent: Intent): number {
   const tokens: Record<Intent, number> = {
     factual: 1000,
     news: 1500,
-    analytical: 4000,
+    analytical: 8192,
     social: 1500,
   };
   return tokens[intent];
+}
+
+/**
+ * Get tool choice based on intent
+ * - factual: auto (model decides)
+ * - analytical/news/social: required (must search)
+ */
+function getToolChoice(intent: Intent): 'auto' | 'required' {
+  const choices: Record<Intent, 'auto' | 'required'> = {
+    factual: 'auto',
+    analytical: 'required',
+    news: 'required',
+    social: 'required',
+  };
+  return choices[intent];
 }
 
 /**
@@ -159,5 +175,6 @@ export function optimizeParams(
     maxOutputTokens,
     excludedDomains,
     suggestSubQueries,
+    toolChoice: getToolChoice(intent),
   };
 }

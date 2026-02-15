@@ -45,9 +45,7 @@ claude-code add-mcp xai node /Users/teemola3a/forAi/mcp-service/dist/index.js
       "command": "node",
       "args": ["/Users/teemola3a/forAi/mcp-service/dist/index.js"],
       "env": {
-        "XAI_API_KEY": "xai-your-api-key-here",
-        "XAI_MODEL_FAST": "grok-4-1-fast-non-reasoning",
-        "XAI_MODEL_EXPERT": "grok-4-1-fast-reasoning"
+        "XAI_API_KEY": "xai-your-api-key-here"
       }
     }
   }

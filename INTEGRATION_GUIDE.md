@@ -58,16 +58,13 @@ Claude Code 会自动读取 `.env` 文件中的配置：
 ```bash
 # .env 文件内容
 XAI_API_KEY=xai-xxxxx...
-XAI_MODEL_FAST=grok-4-1-fast-non-reasoning
-XAI_MODEL_EXPERT=grok-4-1-fast-reasoning
 ```
 
 **重要**：Claude Code 会从项目根目录的 `.env` 文件加载环境变量。
 
 **配置说明**：
 - `XAI_API_KEY`（必需）：你的 xAI API key
-- `XAI_MODEL_FAST`（可选）：Fast 模式使用的模型，默认 `grok-4-1-fast-non-reasoning`
-- `XAI_MODEL_EXPERT`（可选）：Expert 模式使用的模型，默认 `grok-4-1-fast-reasoning`
+- `XAI_MODEL`（可选）：使用的模型，默认 `grok-4-1-fast-non-reasoning`
 - `XAI_BASE_URL`（可选）：API 地址，默认 `https://api.x.ai/v1`
 
 ## 方式二：Claude Desktop
@@ -100,9 +97,7 @@ XAI_MODEL_EXPERT=grok-4-1-fast-reasoning
       "command": "node",
       "args": ["/Users/teemola3a/Projects/nekoland/temp/xai-mcp-server/dist/index.js"],
       "env": {
-        "XAI_API_KEY": "xai-your-api-key-here",
-        "XAI_MODEL_FAST": "grok-4-1-fast-non-reasoning",
-        "XAI_MODEL_EXPERT": "grok-4-1-fast-reasoning"
+        "XAI_API_KEY": "xai-your-api-key-here"
       }
     }
   }
@@ -143,8 +138,6 @@ XAI_MODEL_EXPERT=grok-4-1-fast-reasoning
 ```bash
 # 项目根目录的 .env 文件
 XAI_API_KEY=xai-xxxxx...
-XAI_MODEL_FAST=grok-4-1-fast-non-reasoning
-XAI_MODEL_EXPERT=grok-4-1-fast-reasoning
 ```
 
 ### 方式 B：直接配置环境变量（用于 Claude Desktop）
@@ -158,9 +151,7 @@ XAI_MODEL_EXPERT=grok-4-1-fast-reasoning
       "command": "node",
       "args": ["/path/to/dist/index.js"],
       "env": {
-        "XAI_API_KEY": "xai-xxxxx...",
-        "XAI_MODEL_FAST": "grok-4-1-fast-non-reasoning",
-        "XAI_MODEL_EXPERT": "grok-4-1-fast-reasoning"
+        "XAI_API_KEY": "xai-xxxxx..."
       }
     }
   }
@@ -178,9 +169,7 @@ XAI_MODEL_EXPERT=grok-4-1-fast-reasoning
       "command": "node",
       "args": ["/path/to/xai-mcp-server/dist/index.js"],
       "env": {
-        "XAI_API_KEY": "dev-api-key",
-        "XAI_MODEL_FAST": "grok-4-1-fast-non-reasoning",
-        "XAI_MODEL_EXPERT": "grok-4-1-fast-reasoning"
+        "XAI_API_KEY": "dev-api-key"
       }
     }
   }
@@ -196,9 +185,7 @@ XAI_MODEL_EXPERT=grok-4-1-fast-reasoning
       "command": "node",
       "args": ["/path/to/xai-mcp-server/dist/index.js"],
       "env": {
-        "XAI_API_KEY": "prod-api-key",
-        "XAI_MODEL_FAST": "grok-4-1-fast-non-reasoning",
-        "XAI_MODEL_EXPERT": "grok-4-1-fast-reasoning"
+        "XAI_API_KEY": "prod-api-key"
       }
     }
   }

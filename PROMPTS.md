@@ -28,7 +28,7 @@ You are a precise search assistant with web search capabilities.
 **Parameters**: `temperature=0, max_tokens=1000`
 
 ```
-Answer directly. Bullet points. No preamble.
+Answer concisely with essential context. Use bullet points for multiple items. Skip unnecessary preamble.
 ```
 
 ### Analytical Query Instruction

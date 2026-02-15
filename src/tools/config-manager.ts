@@ -3,10 +3,11 @@ import { z } from "zod";
 import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
+import { listPromptEnvVars } from "../utils/prompt-config.js";
 
 const ConfigManagerInputSchema = z.object({
-  action: z.enum(["status", "enable_xai", "disable_xai", "enable_builtin", "disable_builtin"]).describe(
-    "Action to perform: status (show current config), enable_xai (allow xAI tools), disable_xai (remove xAI from allow list), enable_builtin (enable WebSearch/WebFetch), disable_builtin (disable WebSearch/WebFetch)"
+  action: z.enum(["status", "enable_xai", "disable_xai", "enable_builtin", "disable_builtin", "view_prompts"]).describe(
+    "Action to perform: status (show current config), enable_xai (allow xAI tools), disable_xai (remove xAI from allow list), enable_builtin (enable WebSearch/WebFetch), disable_builtin (disable WebSearch/WebFetch), view_prompts (show prompt configurations)"
   ),
   scope: z.enum(["user", "project"]).optional().default("user").describe(
     "Config scope: user (~/.claude/settings.json) or project (.claude/settings.json)"
@@ -176,6 +177,53 @@ export function registerConfigManagerTool(server: McpServer) {
             }
             message += `\n${getStatusText(settings)}`;
             message += `\n\n**Note**: You may need to restart Claude Code for changes to take effect.`;
+            break;
+
+          case "view_prompts":
+            const promptConfig = listPromptEnvVars();
+            message = "## Current Prompt Configurations\n\n";
+            message += "Environment variables for prompt customization:\n\n";
+
+            const envVarDescriptions: Record<string, string> = {
+              XAI_PROMPT_BASE_SYSTEM: "Base system prompt for web search",
+              XAI_PROMPT_INTENT_FACTUAL: "Instruction for factual queries",
+              XAI_PROMPT_INTENT_ANALYTICAL: "Instruction for analytical queries",
+              XAI_PROMPT_INTENT_NEWS: "Instruction for news queries",
+              XAI_PROMPT_INTENT_SOCIAL: "Instruction for social queries",
+              XAI_PROMPT_LOCALE_TEMPLATE: "Template for locale priority (use {priorities} placeholder)",
+              XAI_PROMPT_SUBQUERY: "Sub-query suggestion format",
+              XAI_PROMPT_FETCH_SYSTEM: "System prompt for web fetch",
+              XAI_PROMPT_FETCH_INSTRUCTIONS: "Detailed fetch instructions",
+            };
+
+            for (const [key, value] of Object.entries(promptConfig)) {
+              const desc = envVarDescriptions[key] || "Prompt configuration";
+              message += `### ${key}\n`;
+              message += `_${desc}_\n\n`;
+
+              if (value) {
+                message += "**Custom value:**\n```\n";
+                message += value.length > 200 ? value.substring(0, 200) + "...\n(truncated)" : value;
+                message += "\n```\n\n";
+              } else {
+                message += "**Status:** Using default value\n\n";
+              }
+            }
+
+            message += "---\n\n";
+            message += "### How to Customize\n\n";
+            message += "Set these environment variables in your `.claude/settings.json`:\n\n";
+            message += "```json\n";
+            message += "{\n";
+            message += '  "env": {\n';
+            message += '    "XAI_PROMPT_INTENT_FACTUAL": "Your custom instruction..."\n';
+            message += "  }\n";
+            message += "}\n";
+            message += "```\n\n";
+            message += "Or set in your shell:\n\n";
+            message += "```bash\n";
+            message += "export XAI_PROMPT_INTENT_FACTUAL=\"Your custom instruction...\"\n";
+            message += "```";
             break;
         }
 

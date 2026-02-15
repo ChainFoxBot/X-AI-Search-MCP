@@ -9,6 +9,13 @@
  * - Follow-up query suggestions for analytical queries
  */
 
+import {
+  getBaseSystemPrompt,
+  getIntentPrompt,
+  getLocalePrompt,
+  getSubQueryPrompt,
+} from "./prompt-config.js";
+
 export type Intent = "factual" | "analytical" | "news" | "social";
 export type Language = "zh" | "ja" | "en";
 
@@ -46,24 +53,6 @@ export function detectIntent(query: string): Intent {
 }
 
 /**
- * Detect query language based on character ranges
- */
-export function detectLanguage(query: string): Language {
-  // Check for Japanese hiragana/katakana first
-  if (/[\u3040-\u309F\u30A0-\u30FF]/.test(query)) {
-    return "ja";
-  }
-
-  // Check for CJK characters (Chinese, but no Japanese kana)
-  if (/[\u4E00-\u9FFF]/.test(query) && !/[\u3040-\u309F\u30A0-\u30FF]/.test(query)) {
-    return "zh";
-  }
-
-  // Default to English
-  return "en";
-}
-
-/**
  * Get smart temperature based on intent
  */
 function getSmartTemperature(intent: Intent): number {
@@ -90,68 +79,7 @@ function getSmartMaxTokens(intent: Intent): number {
 }
 
 /**
- * Build locale instruction for system prompt
- */
-function buildLocaleInstruction(locale: string): string {
-  const priorities = locale.split(",").map(l => l.trim());
-
-  const languageNames: Record<string, string> = {
-    en: "English",
-    ja: "Japanese",
-    zh: "Chinese",
-  };
-
-  const validPriorities = priorities.filter(l => languageNames[l]);
-
-  if (validPriorities.length === 0) {
-    return "Prioritize English-language sources.";
-  }
-
-  const lines: string[] = ["SOURCE LANGUAGE PRIORITY:"];
-
-  validPriorities.forEach((lang, idx) => {
-    const num = idx + 1;
-    const name = languageNames[lang];
-
-    if (lang === "zh") {
-      lines.push(`${num}. ${name}-language sources last — note that Chinese content is often translated from older English or Japanese sources and may be outdated`);
-    } else {
-      lines.push(`${num}. Prioritize ${name}-language sources`);
-    }
-  });
-
-  lines.push("Search across all these languages to find the most comprehensive and up-to-date information.");
-
-  return lines.join("\n");
-}
-
-/**
- * Build intent-specific instruction for system prompt
- */
-function buildIntentInstruction(intent: Intent): string {
-  const instructions: Record<Intent, string> = {
-    factual: "Answer directly. Bullet points. No preamble.",
-    analytical: "Provide comprehensive analysis. Compare perspectives. Structure: Overview → Key Findings → Analysis.",
-    news: "Focus on most recent developments. Include dates. Distinguish confirmed vs speculation.",
-    social: "Summarize key opinions and sentiment. Note consensus vs minority views.",
-  };
-  return instructions[intent];
-}
-
-/**
- * Build sub-query suggestion instruction (only for analytical intent)
- */
-function buildSubQueryInstruction(): string {
-  return `At the end of your response, add:
----
-**Suggested follow-up queries:** (for deeper research)
-1. [specific sub-query in the most relevant language]
-2. [specific sub-query]
-3. [specific sub-query]`;
-}
-
-/**
- * Build complete system prompt
+ * Build complete system prompt using externalized config
  */
 export function buildSystemPrompt(
   intent: Intent,
@@ -159,18 +87,16 @@ export function buildSystemPrompt(
   suggestSubQueries: boolean
 ): string {
   const parts: string[] = [
-    "You are a precise search assistant with web search capabilities.",
-    "- Use inline citations [Source Title](url) in your response.",
-    "- Be concise and factual.",
+    getBaseSystemPrompt(),
     "",
-    buildLocaleInstruction(locale),
+    getLocalePrompt(locale),
     "",
-    buildIntentInstruction(intent),
+    getIntentPrompt(intent),
   ];
 
   if (suggestSubQueries) {
     parts.push("");
-    parts.push(buildSubQueryInstruction());
+    parts.push(getSubQueryPrompt());
   }
 
   return parts.join("\n");

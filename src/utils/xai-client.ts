@@ -2,24 +2,9 @@ import { createXai } from "@ai-sdk/xai";
 import { webSearch, xSearch } from "@ai-sdk/xai";
 import { generateText } from "ai";
 import type { WebSearchOutput, Citation } from "../schemas/index.js";
+import { getFetchSystemPrompt, getFetchInstructions } from "./prompt-config.js";
 
 const DEFAULT_MODEL = "grok-4-1-fast-non-reasoning";
-
-const FETCH_SYSTEM_PROMPT = "You are a precise web scraping assistant. Always follow the user's exact instructions for tool usage.";
-
-const FETCH_INSTRUCTIONS = `Act as an advanced web scraper focused on extracting the primary meaningful content of the page. Completely ignore and do not describe any modal dialogs, overlays, popups, or interstitials including but not limited to: cookie consent banners, GDPR/CCPA notices, age verification gates (18+ confirmation), newsletter/email subscription prompts, promotional/discount popups, advertisement banners, login walls, or seasonal/holiday overlays.
-
-Focus exclusively on the main article/content area. Extract and preserve the full hierarchical structure:
-- Main title and subtitle
-- All headings (H1, H2, H3, etc.)
-- Paragraphs
-- Ordered and unordered lists
-- Tables (convert to Markdown tables)
-- Code blocks (if present)
-- Images with meaningful alt text or captions (describe briefly if relevant)
-- Links (preserve meaningful anchor text and URLs)
-
-If the page has multiple sections or tabs, prioritize the primary visible content on initial load. Do not summarize—provide the complete cleaned text in well-structured Markdown format with proper headings, lists, tables, and formatting. If any content is dynamically loaded, attempt to capture the most complete version available.`;
 
 export class XAIClient {
   private xai: ReturnType<typeof createXai>;
@@ -122,27 +107,22 @@ export class XAIClient {
   }
 
   async webFetch(url: string): Promise<string> {
+    const fetchInstructions = getFetchInstructions();
     const userPrompt = `请使用你的 browse_page 工具访问以下网页：${url}
 
 在调用 browse_page 的 instructions 参数中，使用以下精确指令（请完整复制，不要修改）：
 
-"${FETCH_INSTRUCTIONS}"
+"${fetchInstructions}"
 
 请严格按照以上 instructions 执行抓取，然后直接输出整理好的 Markdown 内容，不要添加额外解释、总结或前言后语。`;
 
-    console.error("[webFetch] Starting request for URL:", url);
-
     const result = await generateText({
       model: this.xai.responses(this.model),
-      system: FETCH_SYSTEM_PROMPT,
+      system: getFetchSystemPrompt(),
       prompt: userPrompt,
       temperature: 0,
       maxOutputTokens: 4096,
     });
-
-    console.error("[webFetch] Full result:", JSON.stringify(result, null, 2));
-    console.error("[webFetch] result.text:", result.text);
-    console.error("[webFetch] result.text length:", result.text?.length);
 
     return result.text || "Error: No content returned";
   }
